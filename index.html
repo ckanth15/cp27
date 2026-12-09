@@ -88,6 +88,22 @@ body{font-family:'Inter',system-ui,sans-serif;background:#f8fafc;color:#1e293b;f
 .b-s{background:#dcfce7;color:#166534}.b-m{background:#fef3c7;color:#92400e}.b-r{background:#fee2e2;color:#991b1b}
 .mt{background:#dcfce7;color:#166534;font-size:9px;padding:1px 6px;border-radius:3px;margin-left:4px;font-weight:600}
 .pin-btn{cursor:pointer;font-size:18px;opacity:.35;margin-left:8px;vertical-align:middle}.pin-btn:hover{opacity:.8}.pin-btn.pinned{opacity:1}
+.ol-badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:700;margin-left:4px;letter-spacing:.3px}
+.ol-offered{background:#dbeafe;color:#1e40af;border:1px solid #93c5fd}
+.ol-accepted{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.ol-declined{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.ol-waitlisted{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.ol-pending{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+.ol-filter{padding:4px 10px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;border:1.5px solid #d1d5db;background:#fff;color:#374151;transition:all .15s}
+.ol-filter:hover{transform:scale(1.05)}
+.ol-filter.active{border-width:2px;transform:scale(1.08);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ol-filter.b-off{border-color:#93c5fd;color:#1e40af}.ol-filter.b-off.active{background:#dbeafe;border-color:#1e40af}
+.ol-filter.b-acc{border-color:#86efac;color:#166534}.ol-filter.b-acc.active{background:#dcfce7;border-color:#166534}
+.ol-filter.b-dec{border-color:#fca5a5;color:#991b1b}.ol-filter.b-dec.active{background:#fee2e2;border-color:#991b1b}
+.ol-filter.b-wl{border-color:#fde68a;color:#92400e}.ol-filter.b-wl.active{background:#fef3c7;border-color:#92400e}
+.offer-bar{padding:6px 10px;border-bottom:1px solid #d5e5d5;background:#f0f4ff;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.offer-label{font-size:9px;font-weight:700;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.offer-count{font-size:9px;font-weight:700;color:#1e40af;background:#dbeafe;padding:2px 8px;border-radius:4px}
 
 /* === RIGHT PANEL CARDS === */
 .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
@@ -144,6 +160,15 @@ body{font-family:'Inter',system-ui,sans-serif;background:#f8fafc;color:#1e293b;f
 <div class="month-bar">
 <span class="month-label">📅 Accepting in:</span>
 <div class="month-pills" id="monthPills"></div>
+</div>
+<div class="offer-bar" id="offerBar">
+<span class="offer-label">📬 Offers:</span>
+<span class="ol-filter" onclick="toggleOffer('all')" id="olAll">All</span>
+<span class="ol-filter b-off" onclick="toggleOffer('offered')" id="olOffered">Offered</span>
+<span class="ol-filter b-acc" onclick="toggleOffer('accepted')" id="olAccepted">Accepted</span>
+<span class="ol-filter b-dec" onclick="toggleOffer('declined')" id="olDeclined">Declined</span>
+<span class="ol-filter b-wl" onclick="toggleOffer('waitlisted')" id="olWaitlisted">Waitlisted</span>
+<span class="offer-count" id="olCount"></span>
 </div>
 <div class="sections" id="list"><div class="loading">Loading...</div></div>
 </div>
@@ -348,7 +373,7 @@ DB.push({n:r[0],s:r[1],cat:r[2],ch:r[3],cy:r[4],nsa:r[5],w:r[6],cr:r[7],co:r[8],
 css:r[10],me:r[11],ao:r[12],ad:r[13],dt:r[14],dr:r[15],af:r[16],
 applied:r[17]||'—',essay:r[18]||'—',supp:r[19]||'—',trans:r[20]||'—',recs:r[21]||'—',ol:r[22]||'—',decision:r[23]||'—',
 comments:r[24]||'',url:r[25]||'',roi:r[26]||'',g:r[27]||''});}
-buildList();buildTicker();buildMonthPills();updateCatPills();showWelcome();
+buildList();buildTicker();buildMonthPills();updateCatPills();updateOfferPills();showWelcome();
 }).catch(e=>{document.getElementById('list').innerHTML='<div class="loading" style="color:#ef4444">Failed to load. Publish sheet as CSV first.</div>';});
 }
 
@@ -397,7 +422,7 @@ ${s.h4?`<div class="field"><label>H-4 Waiver</label><p style="color:#16a34a;font
 <div class="field"><label>Supplemental Essay</label><p>${s.supp}</p></div>
 <div class="field"><label>Transcripts Sent</label><p>${s.trans}</p></div>
 <div class="field"><label>Recs Sent</label><p>${s.recs}</p></div>
-<div class="field"><label>Offer Letter</label><p>${s.ol}</p></div>
+<div class="field"><label>Offer Letter</label><p>${olBadge(s.ol)||s.ol}</p></div>
 <div class="field"><label>Decision</label><p style="font-size:14px">${s.decision}</p></div>
 </div>
 <p style="font-size:10px;color:#94a3b8;margin-top:10px">✏️ Edit tracking in <a href="https://docs.google.com/spreadsheets/d/1jXBB6CA8eVNcbR2mwu2xPWCdlo_lNjWfJNyGVO3io2c/edit" target="_blank" class="link">Google Sheet</a> → click 🔄 Refresh</p></div>
@@ -405,7 +430,18 @@ ${s.comments?`<div class="card"><h3>💬 Comments</h3><p style="color:#475569">$
 ${s.roi?`<div class="card"><h3>📈 ROI (Return on Investment)</h3><p style="color:#1e293b;font-size:14px;font-weight:600">${s.roi}</p></div>`:''}`;
 }
 
-let collapsed={},activeMonth=null,activeCat='all';
+let collapsed={},activeMonth=null,activeCat='all',activeOffer='all';
+
+function olClass(val){if(!val||val==='—')return '';const v=val.toLowerCase().trim();if(v.includes('accept'))return 'accepted';if(v.includes('offer')||v==='yes')return 'offered';if(v.includes('decline')||v.includes('reject')||v==='no')return 'declined';if(v.includes('waitlist')||v.includes('wait'))return 'waitlisted';if(v.length>0)return 'pending';return '';}
+function olBadge(val){const c=olClass(val);if(!c)return '';const labels={offered:'📩 Offered',accepted:'✅ Accepted',declined:'❌ Declined',waitlisted:'⏳ Waitlisted',pending:'📄 '+val};return `<span class="ol-badge ol-${c}">${labels[c]}</span>`;}
+function toggleOffer(v){activeOffer=activeOffer===v?'all':v;updateOfferPills();buildList();}
+function updateOfferPills(){
+['all','offered','accepted','declined','waitlisted'].forEach(v=>{const el=document.getElementById('ol'+v.charAt(0).toUpperCase()+v.slice(1));if(el)el.classList.toggle('active',(activeOffer===v)||(activeOffer==='all'&&v==='all'));});
+const counts={offered:0,accepted:0,declined:0,waitlisted:0};
+DB.forEach(s=>{const c=olClass(s.ol);if(c&&counts.hasOwnProperty(c))counts[c]++;});
+const total=counts.offered+counts.accepted+counts.declined+counts.waitlisted;
+document.getElementById('olCount').textContent=total?total+' responses':'';
+}
 
 function toggleCat(cat){
 activeCat=activeCat===cat?'all':cat;
@@ -469,16 +505,18 @@ const groups=[{l:'🏠 Georgia',id:'ga',f:s=>s.g==='Georgia'},{l:'🇺🇸 Calif
 let h='';
 const monthFilter=activeMonth!==null;
 const catFilter=activeCat!=='all';
+const offerFilter=activeOffer!=='all';
 groups.forEach(g=>{let sc=DB.map((s,i)=>({...s,i})).filter(g.f);
 if(monthFilter)sc=sc.filter(s=>isAccepting(s,activeMonth));
 if(catFilter)sc=sc.filter(s=>s.cat===activeCat);
+if(offerFilter)sc=sc.filter(s=>olClass(s.ol)===activeOffer);
 if(!sc.length)return;
 const isC=collapsed[g.id];
 h+=`<div class="sec-head" onclick="toggleSec('${g.id}')">${g.l} (${sc.length})<span class="arrow ${isC?'collapsed':''}">▼</span></div>`;
 h+=`<div class="sec-items ${isC?'collapsed':''}" style="max-height:${isC?'0':'9999'}px">`;
-sc.forEach(s=>{const ic=cSet.has(s.n);const ip=pins.has(s.n);
+sc.forEach(s=>{const ic=cSet.has(s.n);const ip=pins.has(s.n);const ob=olBadge(s.ol);
 h+=`<div class="item${activeI===s.i?' active':''}" data-i="${s.i}" data-nm="${s.n.toLowerCase()}" onclick="show(${s.i})">
-<div style="flex:1"><span class="item-name">${ip?'📌 ':''}${s.n}</span>${ic?'<span class="mt">✓</span>':''}</div>
+<div style="flex:1"><span class="item-name">${ip?'📌 ':''}${s.n}</span>${ic?'<span class="mt">✓</span>':''}${ob}</div>
 <div style="text-align:right"><div class="item-cost">${s.co}</div><span class="badge ${bc(s.cat)}">${s.cat}</span></div></div>`;
 });h+=`</div>`;});
 document.getElementById('list').innerHTML=h||'<div class="loading">'+(monthFilter?'No schools accepting in '+MONTHS[activeMonth]:'No data.')+'</div>';
